@@ -21,23 +21,26 @@ func init() {
 		description: "Displays a help message",
 		callback: commandHelp,
 	},
+			"map": {
+		name: "map",
+		description: "Displays next 20 locations",
+		callback: commandMap,
+	},
+			"mapb": {
+		name: "mapb",
+		description: "Displays last 20 locations listed",
+		callback: commandMapb,
+	},
 }
 }
+
 func main() {
 	scanner := bufio.NewScanner(os.Stdin)
 // SCANNER IS A POINTER
-	registry := map[string]cliCommand{
-			"exit": {
-		name: "exit",
-		description: "Exit the Pokedex",
-		callback: commandExit,
-	},
-			"help": {
-		name: "help",
-		description: "Displays a help message",
-		callback: commandHelp,
-	},
-}
+	var mapConfig = config{
+		Next: "https://pokeapi.co/api/v2/location-area/",
+		Previous: "",
+	}
 	for {
 		fmt.Print("Pokedex > ")
 		scanner.Scan()
@@ -53,7 +56,7 @@ func main() {
 			continue
 		}
 
-		if err := registry[command].callback(); err != nil {
+		if err := registry[command].callback(&mapConfig); err != nil {
 			fmt.Println(err)
 		}
 

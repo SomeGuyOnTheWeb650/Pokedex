@@ -7,9 +7,23 @@ import (
 type cliCommand struct {
 	name string
 	description string
-	callback func() error
+	callback func(*config) error
 }
 
+type config struct {
+	Next string 
+	Previous string
+}
+
+type locationArea struct {
+	NextPage string `json:"next"`
+	PrevPage string `json:"previous"`
+	Locations []nameURL `json:"results"`
+}
+
+type nameURL struct {
+	Name string `json:"name"`
+}
 
 func cleanInput(text string) []string {
 	var result []string
