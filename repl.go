@@ -1,7 +1,15 @@
 package main
+
 import (
 	"strings"
 )
+
+type cliCommand struct {
+	name string
+	description string
+	callback func() error
+}
+
 
 func cleanInput(text string) []string {
 	var result []string
