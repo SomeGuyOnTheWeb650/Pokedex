@@ -5,9 +5,10 @@ import (
 	"bufio"
 	"os"
 	"github.com/SomeGuyOnTheWeb650/pokedex_bootdev_project/internal/pokeapi"
+	"github.com/SomeGuyOnTheWeb650/pokedex_bootdev_project/constants"
 	"time"
 )
-
+// json pokemon_encounters.pokemon.name
 var registry map[string]cliCommand
 
 func init() {
@@ -33,14 +34,19 @@ func init() {
 				name: "mapb",
 				description: "Displays last 20 locations listed",
 				callback: commandMapb,
-			},
+	},
+			"explore": {
+				name: "explore",
+				description: "List pokemon found in area",
+				callback: commandExplore,
+	},
 }
 }
 
 func main() {
 	scanner := bufio.NewScanner(os.Stdin)
 // SCANNER IS A POINTER
-	nxt := "https://pokeapi.co/api/v2/location-area/"
+	nxt := constants.Next
 	var mapConfig = config{
 		NextPage: &nxt,
 		PrevPage: nil,
@@ -56,12 +62,16 @@ func main() {
 		cleanData := cleanInput(data)
 		// cleanData is a slice of strings
 		command := cleanData[0]
+		var cmd string
+		if len(cleanData) > 1 {
+			cmd = cleanData[1]
+		}
 		if _, ok := registry[command]; !ok {
 			fmt.Println("Unknown command")
 			continue
 		}
 
-		if err := registry[command].callback(&mapConfig, &client); err != nil {
+		if err := registry[command].callback(&mapConfig, &client, cmd); err != nil {
 			fmt.Println(err)
 		}
 	}

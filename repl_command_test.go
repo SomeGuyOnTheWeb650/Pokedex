@@ -9,7 +9,7 @@ func TestCommandHelp(t *testing.T) {
 	var cfg *config
 	var cache *pokeapi.Client
 	
-	err := commandHelp(cfg, cache)
+	err := commandHelp(cfg, cache, "")
 	if err != nil {
 		t.Errorf("Command 'help' should not return an error")
 	}

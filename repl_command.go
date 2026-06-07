@@ -5,15 +5,16 @@ import (
 	"os"
 	"encoding/json"
 	"github.com/SomeGuyOnTheWeb650/pokedex_bootdev_project/internal/pokeapi"
+	"github.com/SomeGuyOnTheWeb650/pokedex_bootdev_project/constants"
 )
 
-func commandExit(_ *config, _ *pokeapi.Client) error {
+func commandExit(_ *config, _ *pokeapi.Client, _ string) error {
 	fmt.Println("Closing the Pokedex... Goodbye!")
 	os.Exit(0)
 	return fmt.Errorf("Exit command not properly executed")
 }
 
-func commandHelp(_ *config, _ *pokeapi.Client) error {
+func commandHelp(_ *config, _ *pokeapi.Client, _ string) error {
 	if len(registry) == 0 {
 		return fmt.Errorf("Registry not initialized")	
 	}
@@ -26,7 +27,7 @@ func commandHelp(_ *config, _ *pokeapi.Client) error {
 	return nil
 }
 
-func commandMap(mapConfig *config, client *pokeapi.Client) error {
+func commandMap(mapConfig *config, client *pokeapi.Client, _ string) error {
 	
 
 	url := mapConfig.NextPage
@@ -46,7 +47,7 @@ func commandMap(mapConfig *config, client *pokeapi.Client) error {
 	return nil
 }
 
-func commandMapb(mapConfig *config, client *pokeapi.Client) error {
+func commandMapb(mapConfig *config, client *pokeapi.Client, _ string) error {
 	if mapConfig.PrevPage == nil {
 		fmt.Println("you're on the first page")
 		return nil
@@ -65,5 +66,25 @@ func commandMapb(mapConfig *config, client *pokeapi.Client) error {
 	for _, line := range mapConfig.Locations {
 		fmt.Println(line.Name)
 	}
+	return nil
+}
+
+func commandExplore(mapConfig *config, client *pokeapi.Client, area string) error {
+	url := constants.Next
+	url = url + area
+	
+	value, err := client.ClientGet(&url)
+	if err != nil {
+		return fmt.Errorf("error calling ClientGet: %v", err)
+	}
+	err = json.Unmarshal(value, &mapConfig)
+	if err != nil {
+		return fmt.Errorf("error handling unmarshal: %v", err)
+	}
+	fmt.Printf("Exploring %v...\n", area)
+	fmt.Println("Found Pokemon:")
+	for _, enc := range mapConfig.PokemonEnc {
+		fmt.Println(" - ", enc.Pokemon.Name)
+		}
 	return nil
 }
