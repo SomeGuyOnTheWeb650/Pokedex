@@ -8,7 +8,7 @@ import (
 type cliCommand struct {
 	name string
 	description string
-	callback func(*config, *pokeapi.Client, string) error
+	callback func(*config, *pokeapi.Client, string, *map[string]Pokemon) error
 }
 
 
@@ -17,6 +17,7 @@ type config struct {
 	PrevPage *string `json:"previous"`
 	Locations []nameURL `json:"results"`
 	PokemonEnc []pokemon_enc `json:"pokemon_encounters"`
+	PokemonCatchRate int `json:"base_experience"`
 }
 
 type nameURL struct {
@@ -26,6 +27,10 @@ type nameURL struct {
 
 type pokemon_enc struct {
 	Pokemon nameURL `json:"pokemon"`
+}
+
+type Pokemon struct {
+	Name string
 }
 
 func cleanInput(text string) []string {

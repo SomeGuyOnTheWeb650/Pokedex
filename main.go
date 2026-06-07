@@ -7,11 +7,13 @@ import (
 	"github.com/SomeGuyOnTheWeb650/pokedex_bootdev_project/internal/pokeapi"
 	"github.com/SomeGuyOnTheWeb650/pokedex_bootdev_project/constants"
 	"time"
+	"math/rand"
 )
 // json pokemon_encounters.pokemon.name
 var registry map[string]cliCommand
 
 func init() {
+	rand.Seed(1 )
 	registry = make(map[string]cliCommand)
 
 	registry = map[string]cliCommand{
@@ -40,6 +42,11 @@ func init() {
 				description: "List pokemon found in area",
 				callback: commandExplore,
 	},
+			"catch": {
+				name: "catch",
+				description: "Catch a named pokemon",
+				callback: commandCatch,
+	},
 }
 }
 
@@ -52,6 +59,7 @@ func main() {
 		PrevPage: nil,
 	}
 	client := pokeapi.NewClient(10*time.Minute, 5*time.Minute)
+	Pokedex := make(map[string]Pokemon)
 	for {
 		fmt.Print("Pokedex > ")
 		scanner.Scan()
@@ -71,7 +79,7 @@ func main() {
 			continue
 		}
 
-		if err := registry[command].callback(&mapConfig, &client, cmd); err != nil {
+		if err := registry[command].callback(&mapConfig, &client, cmd, &Pokedex); err != nil {
 			fmt.Println(err)
 		}
 	}
