@@ -4,17 +4,16 @@ import (
 	"fmt"
 	"os"
 	"encoding/json"
-	"net/http"
-	"io"
+	"github.com/SomeGuyOnTheWeb650/pokedex_bootdev_project/internal/pokeapi"
 )
 
-func commandExit(_ *config) error {
+func commandExit(_ *config, _ *pokeapi.Client) error {
 	fmt.Println("Closing the Pokedex... Goodbye!")
 	os.Exit(0)
 	return fmt.Errorf("Exit command not properly executed")
 }
 
-func commandHelp(_ *config) error {
+func commandHelp(_ *config, _ *pokeapi.Client) error {
 	if len(registry) == 0 {
 		return fmt.Errorf("Registry not initialized")	
 	}
@@ -27,56 +26,43 @@ func commandHelp(_ *config) error {
 	return nil
 }
 
-func commandMap(mapConfig *config) error {
+func commandMap(mapConfig *config, client *pokeapi.Client) error {
 	
-	res, err := http.Get(mapConfig.Next)
+
+	url := mapConfig.NextPage
+	value, err := client.ClientGet(url)
 	if err != nil {
-		return fmt.Errorf("map command response error: %v", err)
-	}
-	defer res.Body.Close()
-	data, err := io.ReadAll(res.Body)
+			return fmt.Errorf("error calling ClientGet: %v", err)
+		}
+
+	err = json.Unmarshal(value, &mapConfig)
 	if err != nil {
-		return fmt.Errorf("error reading io.Reader: %v", err)
-	}
-	// data should be []byte
+			return fmt.Errorf("error handling unmarshal: %v", err)
+		}
 	
-	var loc locationArea
-	err = json.Unmarshal(data, &loc)
-	if err != nil {
-		return fmt.Errorf("error handling unmarshal: %v", err)
-	}
-	mapConfig.Next = loc.NextPage
-	mapConfig.Previous = loc.PrevPage
-	for _, line := range loc.Locations {
+	for _, line := range mapConfig.Locations {
 		fmt.Println(line.Name)
 	}
 	return nil
 }
 
-func commandMapb(mapConfig *config) error {
-	if mapConfig.Previous == "" {
+func commandMapb(mapConfig *config, client *pokeapi.Client) error {
+	if mapConfig.PrevPage == nil {
 		fmt.Println("you're on the first page")
 		return nil
 	}
-	res, err := http.Get(mapConfig.Previous)
+	url := mapConfig.PrevPage
+	value, err := client.ClientGet(url)
 	if err != nil {
-		return fmt.Errorf("map command response error: %v", err)
-	}
-	defer res.Body.Close()
-	data, err := io.ReadAll(res.Body)
-	if err != nil {
-		return fmt.Errorf("error reading io.Reader: %v", err)
-	}
-	// data should be []byte
+			return fmt.Errorf("error calling ClientGet: %v", err)
+		}
 	
-	var loc locationArea
-	err = json.Unmarshal(data, &loc)
+	err = json.Unmarshal(value, &mapConfig)
 	if err != nil {
-		return fmt.Errorf("error handling unmarshal: %v", err)
-	}
-	mapConfig.Next = loc.NextPage
-	mapConfig.Previous = loc.PrevPage
-	for _, line := range loc.Locations {
+			return fmt.Errorf("error handling unmarshal: %v", err)
+		}
+
+	for _, line := range mapConfig.Locations {
 		fmt.Println(line.Name)
 	}
 	return nil

@@ -2,27 +2,25 @@ package main
 
 import (
 	"strings"
+	"github.com/SomeGuyOnTheWeb650/pokedex_bootdev_project/internal/pokeapi"
 )
 
 type cliCommand struct {
 	name string
 	description string
-	callback func(*config) error
+	callback func(*config, *pokeapi.Client) error
 }
+
 
 type config struct {
-	Next string 
-	Previous string
-}
-
-type locationArea struct {
-	NextPage string `json:"next"`
-	PrevPage string `json:"previous"`
+	NextPage *string `json:"next"`
+	PrevPage *string `json:"previous"`
 	Locations []nameURL `json:"results"`
 }
 
 type nameURL struct {
 	Name string `json:"name"`
+	Url string `json:"url`
 }
 
 func cleanInput(text string) []string {
