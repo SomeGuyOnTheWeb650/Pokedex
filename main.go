@@ -7,13 +7,13 @@ import (
 	"github.com/SomeGuyOnTheWeb650/pokedex_bootdev_project/internal/pokeapi"
 	"github.com/SomeGuyOnTheWeb650/pokedex_bootdev_project/constants"
 	"time"
-	"math/rand"
+	
 )
 // json pokemon_encounters.pokemon.name
 var registry map[string]cliCommand
 
 func init() {
-	rand.Seed(1 )
+	
 	registry = make(map[string]cliCommand)
 
 	registry = map[string]cliCommand{
@@ -46,6 +46,16 @@ func init() {
 				name: "catch",
 				description: "Catch a named pokemon",
 				callback: commandCatch,
+	},
+			"inspect": {
+				name: "inspect",
+				description: "Inspect caught pokemon",
+				callback: commandInspect,
+	},
+			"pokedex": {
+				name: "pokedex",
+				description: "List caught pokemon",
+				callback: commandPokedex,
 	},
 }
 }

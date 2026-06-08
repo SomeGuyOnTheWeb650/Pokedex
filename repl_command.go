@@ -91,7 +91,7 @@ func commandExplore(mapConfig *config, client *pokeapi.Client, area string, _ *m
 	return nil
 }
 
-func commandCatch(mapConfig *config, client *pokeapi.Client, pokemon string, dex *map[string]Pokemon) error {
+func commandCatch(_ *config, client *pokeapi.Client, pokemon string, dex *map[string]Pokemon) error {
 	if pokemon == "" {
 		fmt.Println("Please specify which pokemon to attempt to catch!")
 		return nil
@@ -103,26 +103,50 @@ func commandCatch(mapConfig *config, client *pokeapi.Client, pokemon string, dex
 	if err != nil {
 		return fmt.Errorf("error calling ClientGet: %v", err)
 	}
-	
-	err = json.Unmarshal(value, &mapConfig)
+	var pokemon_entry Pokemon
+	err = json.Unmarshal(value, &pokemon_entry)
 	if err != nil {
 		return fmt.Errorf("error handling unmarshal: %v", err)
 	}
 	fmt.Printf("Throwing a Pokeball at %v...\n", pokemon)
-	//num, err := strconv.Atoi(*mapConfig.PokemonCatchRate)
-	//if err != nil {
-	//	fmt.Printf("Conversion error %v", err)
-	//}
-	chance := rand.Intn(mapConfig.PokemonCatchRate)
-	if chance > 15 {
+	pokemon_entry.Name = pokemon
+	chance := rand.Intn(pokemon_entry.PokemonCatchRate)
+	if chance > 50 {
 		fmt.Println(chance)
 		fmt.Printf("%v escaped!\n", pokemon)
 		return nil
 	}
 	fmt.Printf("%v was caught!\n", pokemon)
-	(*dex)[pokemon] = Pokemon{
-		Name: pokemon,
-	}
+	(*dex)[pokemon] = pokemon_entry
+	fmt.Println("You may now inspect it with the inspect command.")
 	
+	return nil
+}
+
+func commandInspect(_ *config, client *pokeapi.Client, pokemon string, dex *map[string]Pokemon) error {
+	value, ok := (*dex)[pokemon]
+	if !ok {
+		return fmt.Errorf("%v not caught yet", pokemon)
+	}
+	fmt.Println("Name:", value.Name)
+	fmt.Println("Height:", value.Height)
+	fmt.Println("Weight:", value.Weight)
+	fmt.Println("Stats:")
+	for _, val := range value.Stats {
+		fmt.Printf("  -%v: %v\n", val.Stat.Name, val.BaseStat)
+	}
+	fmt.Println("Types:")
+	for _, val := range value.Types {
+		fmt.Printf("  - %v\n", val.Type.Name)
+	}
+	return nil
+}
+
+func commandPokedex(_ *config, _ *pokeapi.Client, _ string, dex *map[string]Pokemon) error {
+	fmt.Println("Your Pokedex:")
+	for mon, _ := range *dex {
+		poke := (*dex)[mon]
+		fmt.Println(" -", poke.Name)
+	}
 	return nil
 }

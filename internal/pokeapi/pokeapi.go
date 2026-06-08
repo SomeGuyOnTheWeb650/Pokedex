@@ -41,3 +41,4 @@ func (c Client) ClientGet(url *string) ([]byte, error) {
 	c.cache.Add(*url, data)
 	return data, nil
 	}
+
